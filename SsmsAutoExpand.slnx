@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SsmsAutoExpand/SsmsAutoExpand.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/SsmsAutoExpand.Tests/SsmsAutoExpand.Tests.csproj" />
+  </Folder>
+</Solution>
