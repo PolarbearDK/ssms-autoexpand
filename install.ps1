@@ -1,15 +1,21 @@
+param(
+    # The VSIX to install. Defaults to SsmsAutoExpand.vsix next to this script (a downloaded
+    # release); in a clone of the repository it builds one with build.ps1 instead.
+    [string]$VsixPath
+)
 $ErrorActionPreference = 'Stop'
 
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-$msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-$ssms = & $vswhere -products Microsoft.VisualStudio.Product.Ssms -version '[22.0,23.0)' -format json | ConvertFrom-Json | Select-Object -First 1
-if (-not $msbuild) { throw 'MSBuild from Visual Studio not found' }
-if (-not $ssms) { throw 'SSMS 22 not found' }
+if (-not $VsixPath) {
+    if (Test-Path "$PSScriptRoot\SsmsAutoExpand.vsix") { $VsixPath = "$PSScriptRoot\SsmsAutoExpand.vsix" }
+    elseif (Test-Path "$PSScriptRoot\build.ps1") { $VsixPath = & "$PSScriptRoot\build.ps1" | Select-Object -Last 1 }
+    else { throw "No SsmsAutoExpand.vsix next to $PSCommandPath" }
+}
+$VsixPath = (Resolve-Path $VsixPath).Path
 
-& $msbuild "$PSScriptRoot\src\SsmsAutoExpand\SsmsAutoExpand.csproj" /restore /p:Configuration=Release /v:minimal /nologo
-if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-$vsix = Get-ChildItem "$PSScriptRoot\src\SsmsAutoExpand\bin\Release" -Recurse -Filter SsmsAutoExpand.vsix | Select-Object -First 1
-if (-not $vsix) { throw 'Build produced no SsmsAutoExpand.vsix' }
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+if (-not (Test-Path $vswhere)) { throw 'SSMS 22 not found' }
+$ssms = & $vswhere -products Microsoft.VisualStudio.Product.Ssms -version '[22.0,23.0)' -format json | ConvertFrom-Json | Select-Object -First 1
+if (-not $ssms) { throw 'SSMS 22 not found' }
 
 $running = Get-Process ssms -ErrorAction SilentlyContinue
 if ($running) {
@@ -22,7 +28,7 @@ if ($running) {
 $installer = Join-Path $ssms.installationPath 'Common7\IDE\VSIXInstaller.exe'
 $identity = 'SsmsAutoExpand.d3af4aa2-a2b7-4bb9-9590-3c19220a0bd9'
 Start-Process $installer -ArgumentList '/quiet', "/instanceIds:$($ssms.instanceId)", "/uninstall:$identity" -Wait | Out-Null
-$install = Start-Process $installer -ArgumentList '/quiet', "/instanceIds:$($ssms.instanceId)", "`"$($vsix.FullName)`"" -Wait -PassThru
+$install = Start-Process $installer -ArgumentList '/quiet', "/instanceIds:$($ssms.instanceId)", "`"$VsixPath`"" -Wait -PassThru
 if ($install.ExitCode -ne 0) { throw "VSIXInstaller exited with $($install.ExitCode); see $env:TEMP\dd_VSIXInstaller_*.log" }
 
 'Installed into SSMS 22. Start SSMS and open View > Output > "SSMS AutoExpand".'

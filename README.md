@@ -16,39 +16,65 @@ case-insensitively.
 Selecting another node in Object Explorer, with the mouse or keyboard, while it is expanding stops it. Each level gets
 30 seconds to load before it gives up.
 
-## Requirements
-
-- SQL Server Management Studio 22
-- Visual Studio 2026 (MSBuild) to build the VSIX
-- .NET SDK 10 to run the tests
-
 ## Install
 
-Run from the repository root:
+Requires SQL Server Management Studio 22.
+
+1. Download `SsmsAutoExpand-<version>.zip` from the
+   [latest release](https://github.com/PolarbearDK/ssms-autoexpand/releases/latest) and extract it.
+2. In the extracted folder, run:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install.ps1
+   ```
+
+It installs the VSIX into SSMS 22, replacing any earlier version. If SSMS is running, it asks before
+closing it. `-ExecutionPolicy Bypass` is needed because Windows blocks scripts downloaded from the
+internet.
+
+To remove it, close SSMS and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
+
+## Build from source
+
+Requires Visual Studio 2026 (MSBuild) and SSMS 22; the build references SSMS assemblies from its
+install folder. The tests need the .NET SDK 10.
+
+To build and install into SSMS 22 in one step, run from the repository root:
 
 ```powershell
 .\install.ps1
 ```
 
-It builds the VSIX in Release and installs it into SSMS 22, replacing any earlier version. If SSMS is
-running, it asks before closing it.
-
-To remove it, close SSMS and run:
+To build without installing:
 
 ```powershell
-.\uninstall.ps1
+.\build.ps1
 ```
 
-## Build
+It writes the release files to `artifacts\`: `SsmsAutoExpand.vsix` and `SsmsAutoExpand-<version>.zip`
+(the VSIX with `install.ps1` and `uninstall.ps1`).
 
-To build the VSIX without installing it:
+## Versioning and releases
+
+[GitVersion](https://gitversion.net) computes the version from Git tags at build time
+(`GitVersion.yml`), so it is never edited by hand. On a commit tagged `v1.2.0` the version is
+`1.2.0`. Commits after that tag build as `1.2.1-N`, where N counts commits since the tag. The VSIX
+manifest needs a numeric version, so it gets `1.2.0.0` and `1.2.1.N` respectively.
+
+To release:
 
 ```powershell
-& "C:\Program Files\Microsoft Visual Studio\18\Professional\MSBuild\Current\Bin\MSBuild.exe" `
-    src\SsmsAutoExpand\SsmsAutoExpand.csproj /restore /p:Configuration=Release
+git tag v1.2.0
+git push origin v1.2.0
+.\build.ps1
+gh release create v1.2.0 artifacts\SsmsAutoExpand-1.2.0.zip artifacts\SsmsAutoExpand.vsix --generate-notes
 ```
 
-The VSIX ends up in `src\SsmsAutoExpand\bin\Release\net48\SsmsAutoExpand.vsix`.
+Build from a clean working tree on the tagged commit, or the version won't match the tag.
 
 ## How it works
 

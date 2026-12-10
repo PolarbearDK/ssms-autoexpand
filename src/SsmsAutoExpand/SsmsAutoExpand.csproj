@@ -14,6 +14,8 @@
     <CopyBuildOutputToOutputDirectory>true</CopyBuildOutputToOutputDirectory>
     <CopyOutputSymbolsToOutputDirectory>false</CopyOutputSymbolsToOutputDirectory>
     <DeployExtension>false</DeployExtension>
+    <!-- GitVersion's InformationalVersion already contains the commit hash. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +24,7 @@
     <PackageReference Include="Microsoft.VisualStudio.Composition" ExcludeAssets="all" />
     <PackageReference Include="System.Buffers" ExcludeAssets="runtime" />
     <PackageReference Include="System.Memory" ExcludeAssets="runtime" />
+    <PackageReference Include="GitVersion.MsBuild" PrivateAssets="all" />
     <PackageReference Include="Microsoft.VSSDK.BuildTools">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -43,5 +46,9 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <!-- source.extension.vsixmanifest takes its version from this target. A VSIX version must be
+       numeric, so it is Major.Minor.Patch.CommitsSinceTag from GitVersion (1.2.0.0 on tag v1.2.0). -->
+  <Target Name="GetVsixVersion" DependsOnTargets="GetVersion" Returns="$(GitVersion_AssemblySemFileVer)" />
 
 </Project>

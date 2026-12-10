@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="SsmsAutoExpand.d3af4aa2-a2b7-4bb9-9590-3c19220a0bd9" Version="1.0.0" Language="en-US" Publisher="Philip Hoppe" />
+    <Identity Id="SsmsAutoExpand.d3af4aa2-a2b7-4bb9-9590-3c19220a0bd9" Version="|%CurrentProject%;GetVsixVersion|" Language="en-US" Publisher="Philip Hoppe" />
     <DisplayName>SSMS AutoExpand</DisplayName>
     <Description xml:space="preserve">Expands Databases, the connected database and its Tables in Object Explorer after connecting.</Description>
   </Metadata>
